@@ -1,12 +1,23 @@
 #include <PalmOS.h>
 
-static void DrawButton(Int16 x, Int16 y, Int16 width, Int16 height, char *label)
+static void DrawButton(Int16 x, Int16 y, Int16 width,
+                       Int16 height, char *label)
 {
+    RectangleType rect;
     Int16 textX, textY;
-    
-    // Draw button text centered
-    textX = x + (width / 2) - (StrLen(label) * 2);
-    textY = y + (height / 2) - 2;
+
+    // Draw button border
+    rect.topLeft.x = x;
+    rect.topLeft.y = y;
+    rect.extent.x = width;
+    rect.extent.y = height;
+
+    WinDrawRectangleFrame(roundFrame, &rect);
+
+    // Center the button text
+    textX = x + (width - FntCharsWidth(label, StrLen(label))) / 2;
+    textY = y + (height - FntCharHeight()) / 2;
+
     WinDrawChars(label, StrLen(label), textX, textY);
 }
 
@@ -149,7 +160,7 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
                     {
                         fullnessPercent = 100;
                     }
-                    
+
                     DrawFullnessBar(5, 35, 60, fullnessPercent);
                 }
             }
