@@ -4,13 +4,6 @@ static void DrawPixelPet(Int16 centerX, Int16 centerY)
 {
     RectangleType rect;
     
-    // Main body (large rounded blob)
-    // rect.topLeft.x = centerX - 8;
-    // rect.topLeft.y = centerY - 2;
-    // rect.extent.x = 16;
-    // rect.extent.y = 4;
-    // WinDrawRectangle(&rect, 0);
-
     // Head - upper part
     rect.topLeft.x = centerX - 6;
     rect.topLeft.y = centerY - 13;
@@ -83,6 +76,10 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
     if (cmd == sysAppLaunchCmdNormalLaunch)
     {
         WinEraseWindow();
+        
+        // Draw title text centered at top
+        WinDrawChars("Retro Pet", 9, 56, 10);
+        WinDrawChars("By Retro Ruscoe", 15, 40, 20);
         
         // Draw the pixelated pet in the center
         DrawPixelPet(80, 100);
