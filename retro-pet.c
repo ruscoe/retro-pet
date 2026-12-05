@@ -134,7 +134,7 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
         WinDrawChars("By Retro Ruscoe", 15, 40, 20);
         
         // Draw fullness bar on the left (50% full)
-        DrawFullnessBar(5, 35, 60, fullnessPercent);
+        DrawFullnessBar(5, 35, 80, fullnessPercent);
         
         // Draw the pixelated pet in the center
         DrawPixelPet(80, 80);
@@ -161,7 +161,7 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
                         fullnessPercent = 100;
                     }
 
-                    DrawFullnessBar(5, 35, 60, fullnessPercent);
+                    DrawFullnessBar(5, 35, 80, fullnessPercent);
                 }
             }
             
