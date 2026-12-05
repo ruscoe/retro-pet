@@ -5,19 +5,12 @@ static void DrawPixelPet(Int16 centerX, Int16 centerY)
     RectangleType rect;
     
     // Main body (large rounded blob)
-    rect.topLeft.x = centerX - 8;
-    rect.topLeft.y = centerY - 2;
-    rect.extent.x = 16;
-    rect.extent.y = 14;
-    WinDrawRectangle(&rect, 0);
-    
-    // Head - main part
-    rect.topLeft.x = centerX - 8;
-    rect.topLeft.y = centerY - 11;
-    rect.extent.x = 16;
-    rect.extent.y = 9;
-    WinDrawRectangle(&rect, 0);
-    
+    // rect.topLeft.x = centerX - 8;
+    // rect.topLeft.y = centerY - 2;
+    // rect.extent.x = 16;
+    // rect.extent.y = 4;
+    // WinDrawRectangle(&rect, 0);
+
     // Head - upper part
     rect.topLeft.x = centerX - 6;
     rect.topLeft.y = centerY - 13;
@@ -25,16 +18,30 @@ static void DrawPixelPet(Int16 centerX, Int16 centerY)
     rect.extent.y = 2;
     WinDrawRectangle(&rect, 0);
 
+    // Head - main part
+    rect.topLeft.x = centerX - 8;
+    rect.topLeft.y = centerY - 11;
+    rect.extent.x = 16;
+    rect.extent.y = 4;
+    WinDrawRectangle(&rect, 0);
+
+    // Mouth
+    rect.topLeft.x = centerX - 6;
+    rect.topLeft.y = centerY - 3;
+    rect.extent.x = 8;
+    rect.extent.y = 2;
+    WinDrawRectangle(&rect, 0);
+
     // Left eye
     rect.topLeft.x = centerX - 10;
-    rect.topLeft.y = centerY - 7;
+    rect.topLeft.y = centerY - 6;
     rect.extent.x = 2;
     rect.extent.y = 3;
     WinDrawRectangle(&rect, 0);
     
     // Right eye
     rect.topLeft.x = centerX + 8;
-    rect.topLeft.y = centerY - 7;
+    rect.topLeft.y = centerY - 6;
     rect.extent.x = 2;
     rect.extent.y = 3;
     WinDrawRectangle(&rect, 0);
