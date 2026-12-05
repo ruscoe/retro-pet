@@ -27,14 +27,15 @@ static void DrawFullnessBar(Int16 x, Int16 y, Int16 height,
     RectangleType rect;
     Int16 filledHeight;
 
-    // Clear the bar interior
+    // Clear the bar
     rect.topLeft.x = x;
     rect.topLeft.y = y;
     rect.extent.x = 8;
     rect.extent.y = height;
+
     WinEraseRectangle(&rect, 0);
 
-    // Draw the border (outline)
+    // Draw the border
     WinDrawRectangleFrame(simpleFrame, &rect);
 
     // Calculate the filled height
@@ -47,6 +48,7 @@ static void DrawFullnessBar(Int16 x, Int16 y, Int16 height,
         rect.topLeft.y = y + height - filledHeight;
         rect.extent.x = 6;
         rect.extent.y = filledHeight;
+
         WinDrawRectangle(&rect, 0);
     }
 }
@@ -54,7 +56,7 @@ static void DrawFullnessBar(Int16 x, Int16 y, Int16 height,
 static void DrawPixelPet(Int16 centerX, Int16 centerY)
 {
     RectangleType rect;
-    
+
     // Head - upper part
     rect.topLeft.x = centerX - 6;
     rect.topLeft.y = centerY - 13;
@@ -82,35 +84,35 @@ static void DrawPixelPet(Int16 centerX, Int16 centerY)
     rect.extent.x = 2;
     rect.extent.y = 3;
     WinDrawRectangle(&rect, 0);
-    
+
     // Right eye
     rect.topLeft.x = centerX + 8;
     rect.topLeft.y = centerY - 6;
     rect.extent.x = 2;
     rect.extent.y = 3;
     WinDrawRectangle(&rect, 0);
-    
+
     // Left arm
     rect.topLeft.x = centerX - 11;
     rect.topLeft.y = centerY + 2;
     rect.extent.x = 3;
     rect.extent.y = 6;
     WinDrawRectangle(&rect, 0);
-    
+
     // Right arm
     rect.topLeft.x = centerX + 8;
     rect.topLeft.y = centerY + 2;
     rect.extent.x = 3;
     rect.extent.y = 6;
     WinDrawRectangle(&rect, 0);
-    
+
     // Left foot
     rect.topLeft.x = centerX - 6;
     rect.topLeft.y = centerY + 11;
     rect.extent.x = 4;
     rect.extent.y = 3;
     WinDrawRectangle(&rect, 0);
-    
+
     // Right foot
     rect.topLeft.x = centerX + 2;
     rect.topLeft.y = centerY + 11;
@@ -119,41 +121,86 @@ static void DrawPixelPet(Int16 centerX, Int16 centerY)
     WinDrawRectangle(&rect, 0);
 }
 
+static void DrawGameScreen(Int16 fullnessPercent)
+{
+    WinEraseWindow();
+
+    // Draw title
+    WinDrawChars("Retro Pet", 9, 56, 10);
+    WinDrawChars("By Retro Ruscoe", 15, 40, 20);
+
+    // Draw fullness bar
+    DrawFullnessBar(5, 35, 60, fullnessPercent);
+
+    // Draw pet
+    DrawPixelPet(80, 80);
+
+    // Draw feed button
+    DrawButton(60, 120, 40, 12, "FEED ME");
+}
+
 UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
                  UInt16 launchFlags)
 {
     EventType event;
+
     Int16 fullnessPercent = 50;
+    Int16 tapX;
+    Int16 tapY;
+
+    UInt32 lastFullnessTick;
+    UInt32 currentTick;
+    UInt32 fullnessInterval;
 
     if (cmd == sysAppLaunchCmdNormalLaunch)
     {
-        WinEraseWindow();
-        
-        // Draw title text centered at top
-        WinDrawChars("Retro Pet", 9, 56, 10);
-        WinDrawChars("By Retro Ruscoe", 15, 40, 20);
-        
-        // Draw fullness bar on the left (50% full)
-        DrawFullnessBar(5, 35, 80, fullnessPercent);
-        
-        // Draw the pixelated pet in the center
-        DrawPixelPet(80, 80);
-        
-        // Draw FEED ME button at bottom center
-        DrawButton(60, 120, 40, 12, "FEED ME");
+        // Set fullness decay interval to five seconds
+        fullnessInterval = (UInt32)SysTicksPerSecond() * 5;
+
+        // Initialize the timer
+        lastFullnessTick = TimGetTicks();
+
+        // Draw the initial game screen
+        DrawGameScreen(fullnessPercent);
 
         do
         {
-            EvtGetEvent(&event, evtWaitForever);
-            
+            // Wait for an event, waking up periodically
+            EvtGetEvent(&event, SysTicksPerSecond() / 10);
+
+            // Get the current system tick count
+            currentTick = TimGetTicks();
+
+            // Reduce fullness every five seconds
+            while (currentTick - lastFullnessTick >= fullnessInterval)
+            {
+                lastFullnessTick += fullnessInterval;
+
+                if (fullnessPercent > 0)
+                {
+                    fullnessPercent -= 10;
+
+                    if (fullnessPercent < 0)
+                    {
+                        fullnessPercent = 0;
+                    }
+
+                    // Redraw the fullness bar
+                    DrawFullnessBar(5, 35, 60, fullnessPercent);
+                }
+            }
+
+            // Handle button presses
             if (event.eType == penDownEvent)
             {
-                // Check if tap is within button bounds (60, 120, 40x12)
-                Int16 tapX = event.screenX;
-                Int16 tapY = event.screenY;
-                
-                if (tapX >= 60 && tapX <= 100 && tapY >= 120 && tapY <= 132)
+                tapX = event.screenX;
+                tapY = event.screenY;
+
+                // Check if the FEED ME button was pressed
+                if (tapX >= 60 && tapX <= 100 &&
+                    tapY >= 120 && tapY <= 132)
                 {
+                    // Feed the pet
                     fullnessPercent += 10;
 
                     if (fullnessPercent > 100)
@@ -161,10 +208,11 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
                         fullnessPercent = 100;
                     }
 
-                    DrawFullnessBar(5, 35, 80, fullnessPercent);
+                    // Redraw the fullness bar
+                    DrawFullnessBar(5, 35, 60, fullnessPercent);
                 }
             }
-            
+
             SysHandleEvent(&event);
         }
         while (event.eType != appStopEvent);
