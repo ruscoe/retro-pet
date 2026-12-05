@@ -1,5 +1,45 @@
 #include <PalmOS.h>
 
+static void DrawButton(Int16 x, Int16 y, Int16 width, Int16 height, char *label)
+{
+    Int16 textX, textY;
+    
+    // Draw button text centered
+    textX = x + (width / 2) - (StrLen(label) * 2);
+    textY = y + (height / 2) - 2;
+    WinDrawChars(label, StrLen(label), textX, textY);
+}
+
+static void DrawFullnessBar(Int16 x, Int16 y, Int16 height,
+                           Int16 fullnessPercent)
+{
+    RectangleType rect;
+    Int16 filledHeight;
+
+    // Clear the bar interior
+    rect.topLeft.x = x;
+    rect.topLeft.y = y;
+    rect.extent.x = 8;
+    rect.extent.y = height;
+    WinEraseRectangle(&rect, 0);
+
+    // Draw the border (outline)
+    WinDrawRectangleFrame(simpleFrame, &rect);
+
+    // Calculate the filled height
+    filledHeight = (height * fullnessPercent) / 100;
+
+    // Draw the filled portion from bottom to top
+    if (filledHeight > 0)
+    {
+        rect.topLeft.x = x + 1;
+        rect.topLeft.y = y + height - filledHeight;
+        rect.extent.x = 6;
+        rect.extent.y = filledHeight;
+        WinDrawRectangle(&rect, 0);
+    }
+}
+
 static void DrawPixelPet(Int16 centerX, Int16 centerY)
 {
     RectangleType rect;
@@ -72,6 +112,7 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
                  UInt16 launchFlags)
 {
     EventType event;
+    Int16 fullnessPercent = 50;
 
     if (cmd == sysAppLaunchCmdNormalLaunch)
     {
@@ -81,12 +122,38 @@ UInt32 PilotMain(UInt16 cmd, MemPtr cmdPBP,
         WinDrawChars("Retro Pet", 9, 56, 10);
         WinDrawChars("By Retro Ruscoe", 15, 40, 20);
         
+        // Draw fullness bar on the left (50% full)
+        DrawFullnessBar(5, 35, 60, fullnessPercent);
+        
         // Draw the pixelated pet in the center
-        DrawPixelPet(80, 100);
+        DrawPixelPet(80, 80);
+        
+        // Draw FEED ME button at bottom center
+        DrawButton(60, 120, 40, 12, "FEED ME");
 
         do
         {
             EvtGetEvent(&event, evtWaitForever);
+            
+            if (event.eType == penDownEvent)
+            {
+                // Check if tap is within button bounds (60, 120, 40x12)
+                Int16 tapX = event.screenX;
+                Int16 tapY = event.screenY;
+                
+                if (tapX >= 60 && tapX <= 100 && tapY >= 120 && tapY <= 132)
+                {
+                    fullnessPercent += 10;
+
+                    if (fullnessPercent > 100)
+                    {
+                        fullnessPercent = 100;
+                    }
+                    
+                    DrawFullnessBar(5, 35, 60, fullnessPercent);
+                }
+            }
+            
             SysHandleEvent(&event);
         }
         while (event.eType != appStopEvent);
